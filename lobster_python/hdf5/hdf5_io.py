@@ -107,15 +107,6 @@ def write_daily_psd(
         hourly_window_count, dtype=np.int32
     )
 
-    # if frequency.ndim != 1:
-    #     raise ValueError("frequency must be one-dimensional.")
-
-    # if hourly_median.shape != (24, len(frequency)):
-    #     raise ValueError("hourly_median must have shape (24, N_freq).")
-
-    # if hourly_window_count.shape != 24:
-    #     raise ValueError("hourly_window_count must have shape (24,).")
-
     psd = day["psd"]
     stats = day["statistics"]
 

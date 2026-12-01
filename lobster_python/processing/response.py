@@ -150,7 +150,6 @@ def remove_response(
     return corrected_trace
 
 
-
 def extract_time_window(trace, starttime, endtime):
     """
     Extract a time interval from an ObsPy Trace.
@@ -212,8 +211,6 @@ def extract_time_window(trace, starttime, endtime):
 
     return segment
 
-
-# from obspy import UTCDateTime
 
 def sliding_windows(tr, window_minutes):
     """
