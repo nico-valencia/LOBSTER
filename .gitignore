@@ -1,0 +1,8 @@
+# Python cache files 
+__pycache__/
+
+# macOS system files 
+.DS_Store
+
+# python/ example files 
+python/
