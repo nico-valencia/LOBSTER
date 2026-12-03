@@ -3,6 +3,7 @@ from pathlib import Path
 from obspy import read_inventory
 import numpy as np
 from obspy import UTCDateTime
+from loguru import logger
 
 
 def check_response_metadata(trace, inventory):
@@ -124,13 +125,16 @@ def remove_response(
     )
 
     if mismatches:
-        print(f"\nWARNING: RESP metadata mismatch for {trace.id}")
+        logger.warning(f"RESP metadata mismatch for {trace.id}")
+        # print(f"\nWARNING: RESP metadata mismatch for {trace.id}")
 
         if response_file is not None:
-            print(f"Response file: {response_file}")
+            # print(f"Response file: {response_file}")
+            logger.warning(f"Response file: {response_file}")
 
         for mismatch in mismatches:
-            print(f"  - {mismatch}")
+            # print(f"  - {mismatch}")
+            logger.warning(f"- {mismatch}")
 
         print("Continuing with the assigned response file.\n")
 
@@ -148,7 +152,6 @@ def remove_response(
     )
 
     return corrected_trace
-
 
 
 def extract_time_window(trace, starttime, endtime):
@@ -212,8 +215,6 @@ def extract_time_window(trace, starttime, endtime):
 
     return segment
 
-
-# from obspy import UTCDateTime
 
 def sliding_windows(tr, window_minutes):
     """
