@@ -23,7 +23,7 @@ PARAMETERS = {
         "dataset_name"      : "PacificOrca",
         "data_directory"    : "/Users/nico/Documents/UCSB/research/ORCA/DemoORCA",
         "resp_directory"    : "/Users/nico/Documents/UCSB/research/ORCA/PacORCA_database/RESP",
-        "metadata_file"     : "/Users/nico/Documents/UCSB/research/LOBSTER/examples/mockORCA/mockORCAdb.csv",
+        "metadata_file"     : "/Users/nico/Documents/UCSB/research/ORCA/PacORCA_database/ORCAdb.csv",
         "psd_output"        : "/Users/nico/Documents/UCSB/research/LOBSTER/output/hdf5_files"
     },
 
