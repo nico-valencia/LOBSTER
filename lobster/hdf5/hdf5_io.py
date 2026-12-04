@@ -2,6 +2,7 @@
 from pathlib import Path
 import h5py
 import numpy as np
+from loguru import logger
 
 
 def create_hdf5(filepath, overwrite=False):
@@ -18,13 +19,14 @@ def create_hdf5(filepath, overwrite=False):
     with h5py.File(filepath, "w") as h5:
 
         # Archive metadata
+        # unsure if this is necessary, can be removed in a future state
         h5.attrs["schema_version"] = "1.0"
         h5.attrs["lobster_version"] = "0.1.0"
 
         # Main metadata group
-        h5.create_group("metadata")
+        # h5.create_group("metadata")
 
-    print(f"Created HDF5 archive: {filepath}")
+    logger.info(f"Created HDF5 archive: {filepath}")
 
 
 def open_hdf5(filepath, mode="r"):
@@ -42,6 +44,7 @@ def open_hdf5(filepath, mode="r"):
     if not filepath.exists() and mode == "r":
         raise FileNotFoundError(filepath)
 
+    logger.info(f"{filepath.name} is now OPEN.")
     return h5py.File(filepath, mode)
 
 
@@ -51,7 +54,10 @@ def close_hdf5(h5):
     """
 
     if h5 is not None and h5.id.valid:
+        name = Path(h5.filename).name
         h5.close()
+        logger.info(f"{name} is now CLOSED.")
+
 
 
 def create_daily_group(h5, station, channel, date):
@@ -60,7 +66,10 @@ def create_daily_group(h5, station, channel, date):
     standard subgroups.
     """
 
-    group_path = f"{station}/{channel}/{date}"
+    # format date into usable group name (will be entered as UTCDateTime object)
+    date_str = date.strftime("%Y-%m-%d")
+
+    group_path = f"{station}/{channel}/{date_str}"
 
     if group_path in h5:
         raise ValueError(f"{group_path} already exists.")
@@ -70,15 +79,16 @@ def create_daily_group(h5, station, channel, date):
     # Daily metadata
     day.attrs["station"] = station
     day.attrs["channel"] = channel
-    day.attrs["date_utc"] = date
+    day.attrs["date_utc"] = str(date)
     day.attrs["time_reference"] = "UTC"
-    day.attrs["psd_scale"] = "linear"
 
     # Data products
     day.create_group("psd")
     day.create_group("statistics")
     day.create_group("quality")
     day.create_group("raw_data")
+
+    logger.info(f"New group for {group_path} has been created.")
 
     return day
 
@@ -94,11 +104,19 @@ def write_daily_psd(
 ):
     """
     Write daily PSD products.
+    Expects a median (already) constructed per hour from sliding window stacks.
+    Each psd will have a time marker, freq, and psd
+
+    note to self: does each hour need the freqs for a psd? sounds like a lot of bloat...
+
 
     Expected dimensions:
         frequency:       (N_freq,)
-        hourly PSDs:     (24, N_freq)
-        window count:    (24,)
+        hourly median PSD:     (N_freq)
+
+    dec 3 2026 note: shouldnt expect 24 hourly PSDs in case they cannot be calculated.
+    each PSD should have a marker for what hour it is for, as a UTCDateTime string. 
+    this will allow for easier parsing later in analysis.
     """
 
     frequency = np.asarray(frequency, dtype=float)
