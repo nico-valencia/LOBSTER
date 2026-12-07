@@ -240,6 +240,7 @@ def sliding_windows(tr, window_minutes):
     end = tr.stats.endtime
 
     current_time = start
+    window_idx = 0 
 
     while current_time + window <= end:
         window_trace = tr.slice(
@@ -247,6 +248,7 @@ def sliding_windows(tr, window_minutes):
             endtime=current_time + window
         )
 
-        yield window_trace
+        yield window_idx , window_trace
 
         current_time += step
+        window_idx += 1

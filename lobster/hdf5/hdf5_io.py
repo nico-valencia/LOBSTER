@@ -60,7 +60,7 @@ def close_hdf5(h5):
 
 
 
-def create_daily_group(h5, station, channel, date):
+def create_daily_group(h5, station, channel, date, overwrite=False):
     """
     Create the station/channel/day hierarchy and its
     standard subgroups.
@@ -72,7 +72,11 @@ def create_daily_group(h5, station, channel, date):
     group_path = f"{station}/{channel}/{date_str}"
 
     if group_path in h5:
-        raise ValueError(f"{group_path} already exists.")
+        if overwrite:
+            logger.warning(f"{group_path} already exists. Overwriting.")
+            del h5[group_path]
+        else:
+            raise ValueError(f"{group_path} already exists.")
 
     day = h5.create_group(group_path)
 
@@ -97,7 +101,7 @@ def write_daily_psd(
     day,
     frequency,
     hourly_median,
-    hourly_window_count,
+    timestamps,
     hourly_mean=None,
     hourly_std=None,
     psd_units="",
@@ -119,21 +123,32 @@ def write_daily_psd(
     this will allow for easier parsing later in analysis.
     """
 
+    # save frequency once instead of multiple times
     frequency = np.asarray(frequency, dtype=float)
+
+    # median constructed from windows within the hour
     hourly_median = np.asarray(hourly_median, dtype=float)
-    hourly_window_count = np.asarray(
-        hourly_window_count, dtype=np.int32
-    )
+    
 
     psd = day["psd"]
     stats = day["statistics"]
 
+    # save the frequencies used for the psd 
     psd.create_dataset("frequency", data=frequency)
+
+    # 24 x N_freq array
     psd.create_dataset(
         "hourly_median",
         data=hourly_median,
         compression="gzip",
+        compression_opts=6
+
     )
+
+    # string_dtype = h5py.string_dtype(encoding='utf-8')
+    psd.create_dataset("timestamps",
+                        data=timestamps.astype(object),
+                        dtype=h5py.string_dtype(encoding='utf-8'))
 
     if hourly_mean is not None:
         psd.create_dataset(
@@ -149,10 +164,10 @@ def write_daily_psd(
             compression="gzip",
         )
 
-    stats.create_dataset(
-        "hourly_window_count",
-        data=hourly_window_count,
-    )
+    # stats.create_dataset(
+    #     "hourly_window_count",
+    #     data=hourly_window_count,
+    # )
 
     psd.attrs["units"] = psd_units
 
