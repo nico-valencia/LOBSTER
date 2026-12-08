@@ -36,6 +36,16 @@ PARAMETERS = {
         "response_output"   : "VEL",
         
 
+    },
+
+    "conventions": {
+        "CH0"   : "BH1",
+        "CH1"   : "BH2",
+        "CH2"   : "BHZ",
+        "CH3"   : "BDH",
+
+        
+
     }
 
 }
